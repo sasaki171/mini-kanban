@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guia Tecnico - Mini Kanban</title>
+    <style>
+      :root {
+        --bg: #f4f1ea;
+        --paper: #ffffff;
+        --ink: #1d1c1a;
+        --muted: #5f5a52;
+        --line: #ddd5c8;
+        --accent: #1d5fd0;
+        --accent-soft: #eef4ff;
+        --ok: #1d7a52;
+        --warn: #a76a1c;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Aptos", "Segoe UI", sans-serif;
+        background: linear-gradient(180deg, #f7f4ee 0%, #efebe4 100%);
+        color: var(--ink);
+      }
+
+      .page {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0 auto;
+        padding: 18mm 16mm 18mm;
+        background: var(--paper);
+      }
+
+      .page + .page {
+        page-break-before: always;
+      }
+
+      .hero {
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: linear-gradient(135deg, #f8fbff 0%, #eef3fb 48%, #f6f2eb 100%);
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 31px;
+        line-height: 1.08;
+        letter-spacing: -0.04em;
+      }
+
+      h2 {
+        font-size: 21px;
+        margin-bottom: 12px;
+      }
+
+      h3 {
+        font-size: 15px;
+        margin-bottom: 8px;
+      }
+
+      p,
+      li {
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--ink);
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .spacer-24 {
+        height: 24px;
+      }
+
+      .spacer-16 {
+        height: 16px;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        background: #fffdfa;
+      }
+
+      .card.accent {
+        background: var(--accent-soft);
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--muted);
+      }
+
+      .diagram {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr auto 1fr;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .node {
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        padding: 14px 12px;
+        background: #fff;
+      }
+
+      .arrow {
+        font-size: 20px;
+        color: var(--accent);
+        text-align: center;
+      }
+
+      .list-tight {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .callout {
+        border-left: 4px solid var(--accent);
+        background: #f8fbff;
+        padding: 10px 12px;
+        border-radius: 0 12px 12px 0;
+      }
+
+      .ok {
+        color: var(--ok);
+        font-weight: 600;
+      }
+
+      .warn {
+        color: var(--warn);
+        font-weight: 600;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      th,
+      td {
+        border: 1px solid var(--line);
+        padding: 9px 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #f6f3ee;
+      }
+
+      .footer {
+        margin-top: 12px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      @page {
+        size: A4;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="page">
+      <div class="hero">
+        <p class="eyebrow">Guia Tecnico de Apresentacao</p>
+        <h1>Mini Kanban</h1>
+        <div class="spacer-16"></div>
+        <p>
+          Este documento foi preparado para apoiar a explicacao tecnica do projeto durante entrevista ou apresentacao.
+          Ele resume a arquitetura, as ferramentas utilizadas, as principais regras de negocio e os argumentos de
+          escolha de stack.
+        </p>
+        <div class="badge-row">
+          <span class="badge">React 19</span>
+          <span class="badge">TypeScript</span>
+          <span class="badge">Vite</span>
+          <span class="badge">Node.js</span>
+          <span class="badge">Express 5</span>
+          <span class="badge">SQLite</span>
+          <span class="badge">Docker Compose</span>
+          <span class="badge">Supertest</span>
+        </div>
+      </div>
+
+      <div class="spacer-24"></div>
+
+      <h2>1. O que este projeto entrega</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Escopo principal</h3>
+          <ul class="list-tight">
+            <li>CRUD completo de tarefas</li>
+            <li>Organizacao por colunas Kanban</li>
+            <li>Persistencia em banco local</li>
+            <li>Integracao real entre frontend e backend</li>
+            <li>Testes automatizados da API</li>
+            <li>Execucao local e via Docker</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3>Posicionamento para a entrevista</h3>
+          <p>
+            A melhor forma de apresentar o projeto e dizer que a prioridade foi construir uma base pequena, clara e
+            funcional, com separacao objetiva de responsabilidades e regras de negocio protegidas no backend.
+          </p>
+        </div>
+      </div>
+
+      <div class="spacer-24"></div>
+
+      <h2>2. Arquitetura da solucao</h2>
+      <div class="card">
+        <div class="diagram">
+          <div class="node">
+            <h3>Frontend</h3>
+            <p>React + TypeScript + Vite</p>
+            <p class="muted">Interface, estado local, filtros e chamadas HTTP</p>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <h3>Backend</h3>
+            <p>Express + TypeScript</p>
+            <p class="muted">Rotas, validacao, regras de negocio e tratamento de erros</p>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <h3>Persistencia</h3>
+            <p>SQLite + better-sqlite3</p>
+            <p class="muted">Armazenamento local com schema inicializado automaticamente</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer-16"></div>
+
+      <div class="callout">
+        <p>
+          Resumo curto para falar em voz alta: <strong>o frontend consome uma API REST em Express, e o backend valida
+          os dados, aplica as regras do fluxo Kanban e persiste tudo em SQLite.</strong>
+        </p>
+      </div>
+
+      <div class="spacer-24"></div>
+
+      <h2>3. Ferramentas utilizadas e por que usei</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Ferramenta</th>
+            <th>Papel no projeto</th>
+            <th>Justificativa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>React + TypeScript</td>
+            <td>Construir a interface web</td>
+            <td>Permite UI moderna com tipagem forte e evolucao rapida.</td>
+          </tr>
+          <tr>
+            <td>Vite</td>
+            <td>Servidor de desenvolvimento e build do frontend</td>
+            <td>E leve, rapido e reduz o tempo de setup para um teste tecnico.</td>
+          </tr>
+          <tr>
+            <td>Node.js + Express</td>
+            <td>API REST</td>
+            <td>Stack simples, bem conhecida e suficiente para o escopo do desafio.</td>
+          </tr>
+          <tr>
+            <td>Zod</td>
+            <td>Validacao de payloads</td>
+            <td>Centraliza regras de entrada e melhora a confiabilidade dos dados.</td>
+          </tr>
+          <tr>
+            <td>SQLite</td>
+            <td>Persistencia</td>
+            <td>Escolha feita para reduzir setup, evitar dependencia externa e facilitar a avaliacao.</td>
+          </tr>
+          <tr>
+            <td>better-sqlite3</td>
+            <td>Acesso ao banco</td>
+            <td>Interface simples e adequada para operacoes locais e sincrona neste contexto.</td>
+          </tr>
+          <tr>
+            <td>Supertest + node:test</td>
+            <td>Testes automatizados da API</td>
+            <td>Valida os fluxos principais sem adicionar frameworks pesados ao escopo.</td>
+          </tr>
+          <tr>
+            <td>Docker Compose</td>
+            <td>Execucao padronizada dos servicos</td>
+            <td>Facilita reproducao do ambiente e mostra preocupacao com portabilidade.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="footer">Documento gerado localmente a partir do repositorio do projeto.</p>
+    </section>
+
+    <section class="page">
+      <h2>4. Como o sistema funciona na pratica</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Fluxo do usuario</h3>
+          <ul class="list-tight">
+            <li>O usuario cria uma tarefa pela interface.</li>
+            <li>O frontend envia um `POST /tasks` para a API.</li>
+            <li>O backend valida o payload com Zod.</li>
+            <li>O repositorio grava os dados no SQLite.</li>
+            <li>A interface recarrega a lista e atualiza o quadro.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Fluxo de atualizacao</h3>
+          <ul class="list-tight">
+            <li>Ao editar ou mover um card, o frontend faz `PUT /tasks/:id`.</li>
+            <li>O backend revalida os dados e aplica as regras do fluxo.</li>
+            <li>Datas como `startedAt` e `completedAt` sao atualizadas automaticamente.</li>
+            <li>A lista retorna ao frontend ja persistida e consistente.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="spacer-24"></div>
+
+      <h2>5. Estrutura de codigo mais importante</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Arquivo</th>
+            <th>Responsabilidade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>`client/src/App.tsx`</td>
+            <td>Tela principal, estado da interface, consumo da API, busca, modal e organizacao das colunas.</td>
+          </tr>
+          <tr>
+            <td>`client/src/App.css`</td>
+            <td>Estilos do layout, colunas, cards, modais e responsividade.</td>
+          </tr>
+          <tr>
+            <td>`server/src/app.ts`</td>
+            <td>Rotas HTTP, serializacao das respostas e middleware de erro.</td>
+          </tr>
+          <tr>
+            <td>`server/src/database.ts`</td>
+            <td>Repositorio da aplicacao, criacao do schema e operacoes SQL.</td>
+          </tr>
+          <tr>
+            <td>`server/src/schemas.ts`</td>
+            <td>Validacao das entradas da API.</td>
+          </tr>
+          <tr>
+            <td>`server/src/app.test.ts`</td>
+            <td>Testes de integracao cobrindo os fluxos principais da API.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="spacer-24"></div>
+
+      <h2>6. Regras de negocio que vale citar</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Fluxo Kanban protegido</h3>
+          <ul class="list-tight">
+            <li>Toda tarefa nova nasce em `todo`.</li>
+            <li>O fluxo permitido e `todo -> doing -> done`.</li>
+            <li>O backend rejeita conclusao direta sem passar por `doing`.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Metadados de tarefa</h3>
+          <ul class="list-tight">
+            <li>`startedAt` registra quando a tarefa entra em andamento.</li>
+            <li>`completedAt` registra quando a tarefa e concluida.</li>
+            <li>O modelo de dados ja suporta campos extras como categoria, rank, XP, rotina diaria e data alvo.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="spacer-16"></div>
+
+      <div class="callout">
+        <p>
+          Ponto interessante para comentar: a interface foi mantida focada no escopo principal do desafio, mas o backend
+          ja esta preparado para evolucoes de produto com metadados adicionais no modelo de tarefa.
+        </p>
+      </div>
+
+      <div class="spacer-24"></div>
+
+      <h2>7. O que foi validado</h2>
+      <div class="card">
+        <p><span class="ok">Validado:</span> build completo do frontend e do backend.</p>
+        <p><span class="ok">Validado:</span> testes automatizados da API cobrindo criacao, atualizacao, validacao e transicoes invalidas.</p>
+        <p><span class="warn">Importante:</span> o deploy online nao foi configurado; esse item era diferencial, nao requisito obrigatorio do desafio.</p>
+      </div>
+
+      <div class="spacer-24"></div>
+
+      <h2>8. Perguntas provaveis na reuniao</h2>
+      <div class="card">
+        <h3>Por que voce escolheu SQLite?</h3>
+        <p>
+          Porque eu queria reduzir o setup do avaliador e garantir que o projeto rodasse rapidamente sem depender de uma
+          infraestrutura externa de banco.
+        </p>
+
+        <h3>Por que voce manteve as regras de negocio no backend?</h3>
+        <p>
+          Para garantir consistencia dos dados independentemente do cliente que consome a API. A interface pode mudar, mas
+          o fluxo de status continua protegido no servidor.
+        </p>
+
+        <h3>Por que nao usou uma arquitetura mais complexa?</h3>
+        <p>
+          Porque o desafio pedia uma aplicacao simples. Minha prioridade foi entregar uma base clara, tipada, testavel e
+          funcional, sem adicionar complexidade desnecessaria.
+        </p>
+
+        <h3>O que voce melhoraria numa proxima iteracao?</h3>
+        <p>
+          Eu adicionaria drag and drop entre colunas, testes de frontend, autenticacao e um deploy automatizado.
+        </p>
+      </div>
+
+      <p class="footer">Mini Kanban - Guia Tecnico para estudo e apresentacao.</p>
+    </section>
+  </body>
+</html>

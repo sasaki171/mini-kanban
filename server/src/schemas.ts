@@ -17,13 +17,7 @@ export const taskSchema = z.object({
   status: z.enum(TASK_STATUSES).optional().default("todo"),
   category: z.enum(TASK_CATEGORIES).optional().default("study"),
   rank: z.enum(TASK_RANKS).optional().default("D"),
-  xp: z
-    .number({ coerce: true })
-    .int("XP precisa ser um numero inteiro.")
-    .min(10, "XP minimo de 10.")
-    .max(500, "XP maximo de 500.")
-    .optional()
-    .default(40),
+  xp: z.coerce.number().int("XP precisa ser um numero inteiro.").min(10, "XP minimo de 10.").max(500, "XP maximo de 500.").optional().default(40),
   isDaily: z.boolean().optional().default(true),
   targetDate: targetDateSchema,
 });

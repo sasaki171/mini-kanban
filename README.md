@@ -61,6 +61,12 @@ flowchart LR
 - `node:test` + Supertest para cobertura de fluxos principais da API
 - Docker Compose para padronizar a subida dos servicos
 
+## Minhas escolhas tecnicas
+
+Para este teste tecnico, eu optei por SQLite porque queria reduzir o setup de quem vai avaliar o projeto e garantir que a aplicacao pudesse ser executada localmente sem depender de configuracao externa de banco. Tambem escolhi React com TypeScript no frontend e Express com TypeScript no backend para manter a implementacao direta, tipada e facil de sustentar durante a evolucao.
+
+Minha prioridade foi entregar uma base simples, funcional e bem organizada, com regras de negocio protegidas no servidor e uma interface limpa o suficiente para demonstrar o fluxo principal do Kanban sem adicionar complexidade desnecessaria ao desafio.
+
 ## Funcionalidades implementadas
 
 - Criacao de tarefas com titulo e descricao
