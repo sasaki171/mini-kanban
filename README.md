@@ -1,140 +1,289 @@
 # Mini Kanban
 
-Aplicacao fullstack para gestao de tarefas em formato Kanban, com frontend em React + TypeScript, backend em Express + TypeScript e persistencia em SQLite.
+Aplicacao fullstack desenvolvida como teste tecnico para processo seletivo, com foco em gestao de tarefas no formato Kanban. O projeto foi construido com frontend em React + TypeScript, backend em Node.js/Express e persistencia local em SQLite.
 
-## Stack escolhida
+## Objetivo
 
-- React + TypeScript no frontend para uma UI rapida de evoluir, com tipagem forte e boa manutencao
-- Node.js + Express no backend para uma API simples, clara e facil de avaliar
-- SQLite para persistencia local sem depender de infraestrutura externa
-- Supertest + `node:test` para validar os fluxos principais da API
-- Docker Compose para subir cliente e servidor com menos setup manual
+Entregar uma aplicacao simples, funcional e de facil avaliacao, cobrindo os requisitos centrais do desafio:
 
-## Funcionalidades
+- CRUD completo de tarefas
+- organizacao em colunas Kanban
+- integracao entre frontend e backend
+- persistencia de dados
+- testes automatizados na API
+- execucao local e via Docker
 
-- Criar, listar, editar e excluir tarefas
-- Organizar tarefas em `A fazer`, `Em andamento` e `Concluido`
-- Mover tarefas entre colunas pela interface
-- Persistencia em banco SQLite em `server/data/tasks.db`
-- Busca por titulo, descricao ou coluna
-- Modal de edicao, indicadores de progresso e layout responsivo
-- Tema claro/escuro com preferencia salva no navegador
+## Demo Tecnica
 
-## Estrutura
+- Frontend: [http://localhost:5173](http://localhost:5173)
+- Backend: [http://localhost:3001](http://localhost:3001)
+- Health check: [http://localhost:3001/health](http://localhost:3001/health)
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    UI["React + TypeScript<br/>Vite SPA"] -->|HTTP /api| API["Express + TypeScript"]
+    API --> REPO["TaskRepository"]
+    REPO --> DB["SQLite<br/>better-sqlite3"]
+```
+
+### Visao geral da solucao
+
+- O frontend consome a API REST para listar, criar, editar, mover e excluir tarefas.
+- O backend centraliza validacao, regras de negocio e persistencia.
+- O banco SQLite e criado localmente em `server/data/tasks.db`, o que reduz setup e facilita reproducao do teste.
+- A camada `TaskRepository` encapsula o acesso ao banco e isola a logica de leitura e escrita.
+
+## Stack e justificativas
+
+### Frontend
+
+- React 19 + TypeScript
+- Vite para ambiente de desenvolvimento rapido e build enxuto
+- CSS customizado para uma interface mais polida, responsiva e sem dependencia de framework visual
+
+### Backend
+
+- Node.js + Express 5
+- TypeScript para padronizacao de contratos e reducao de erros de integracao
+- Zod para validacao de payloads
+
+### Persistencia
+
+- SQLite com `better-sqlite3`
+- escolha adequada para um teste tecnico por ser leve, deterministico e simples de executar localmente
+- schema criado automaticamente na inicializacao da aplicacao
+- `journal_mode = WAL` habilitado para melhorar consistencia e comportamento de escrita/leitura
+
+### Qualidade
+
+- `node:test` + Supertest para cobertura de fluxos principais da API
+- Docker Compose para padronizar a subida dos servicos
+
+## Funcionalidades implementadas
+
+- Criacao de tarefas com titulo e descricao
+- Listagem de tarefas persistidas
+- Edicao de titulo, descricao e status
+- Exclusao de tarefas
+- Organizacao nas colunas `A fazer`, `Em andamento` e `Concluido`
+- Avanco de tarefas pelo fluxo do quadro
+- Busca por titulo, descricao ou nome da coluna
+- Indicadores de progresso no frontend
+- Tema claro/escuro persistido no navegador
+- Modal de edicao e layout responsivo
+
+## Regras de negocio
+
+As principais regras foram mantidas explicitamente no backend:
+
+- toda nova tarefa e criada em `todo`, independentemente do status enviado no payload
+- a transicao de status respeita o fluxo `todo -> doing -> done`
+- nao e permitido concluir uma tarefa diretamente a partir de `todo`
+- `startedAt` e preenchido quando a tarefa entra em andamento
+- `completedAt` e preenchido quando a tarefa e concluida
+
+Essas regras garantem consistencia mesmo que o consumidor da API mude no futuro.
+
+## Estrutura do projeto
 
 ```text
 .
-|-- client/   # React + Vite
-|-- server/   # Express + SQLite
-|-- docker-compose.yml
+|-- client/               # frontend React + Vite
+|-- server/               # API Express + SQLite
+|-- docker-compose.yml    # orquestracao local
+|-- package.json          # scripts de conveniencia na raiz
 `-- README.md
 ```
 
-## Como rodar localmente
+### Backend
+
+```text
+server/src
+|-- app.ts         # configuracao da API e rotas
+|-- app.test.ts    # testes de integracao da API
+|-- database.ts    # repositorio e acesso ao SQLite
+|-- schemas.ts     # validacao com Zod
+|-- server.ts      # bootstrap do servidor HTTP
+`-- types.ts       # contratos de dominio
+```
+
+### Frontend
+
+```text
+client/src
+|-- App.tsx        # tela principal, estados e integracao com API
+|-- App.css        # estilos da interface
+|-- index.css      # estilos globais
+`-- main.tsx       # bootstrap da aplicacao
+```
+
+## API REST
+
+Base URL local:
+
+```text
+http://localhost:3001
+```
+
+### `GET /health`
+
+Retorna o status da aplicacao.
+
+### `GET /tasks`
+
+Lista todas as tarefas ordenadas por prioridade visual do quadro.
+
+Exemplo de resposta:
+
+```json
+[
+  {
+    "id": "uuid",
+    "title": "Preparar demo",
+    "description": "Montar o fluxo principal",
+    "status": "todo",
+    "startedAt": null,
+    "completedAt": null,
+    "createdAt": "2026-04-18T12:00:00.000Z",
+    "updatedAt": "2026-04-18T12:00:00.000Z"
+  }
+]
+```
+
+### `POST /tasks`
+
+Cria uma nova tarefa.
+
+Exemplo de payload:
+
+```json
+{
+  "title": "Preparar demo",
+  "description": "Montar o fluxo principal",
+  "status": "done"
+}
+```
+
+Observacao tecnica:
+
+- o campo `status` e aceito no contrato, mas novas tarefas sempre sao persistidas como `todo` por regra de negocio
+
+### `PUT /tasks/:id`
+
+Atualiza titulo, descricao e status de uma tarefa existente.
+
+Exemplo de payload:
+
+```json
+{
+  "title": "Preparar demo final",
+  "description": "Validar fluxo com o avaliador",
+  "status": "doing"
+}
+```
+
+### `DELETE /tasks/:id`
+
+Remove uma tarefa.
+
+## Setup local
 
 ### Requisitos
 
 - Node.js 24+
 
-### 1. Instalar dependencias
+### Instalacao
 
 ```bash
 npm --prefix server install
 npm --prefix client install
 ```
 
-### 2. Subir o backend
+### Executando em desenvolvimento
+
+Backend:
 
 ```bash
 npm --prefix server run dev
 ```
 
-API disponivel em [http://localhost:3001](http://localhost:3001)
-
-### 3. Subir o frontend
-
-Em outro terminal:
+Frontend:
 
 ```bash
 npm --prefix client run dev
 ```
 
-Aplicacao disponivel em [http://localhost:5173](http://localhost:5173)
-
-## Scripts uteis
-
-Na raiz do projeto:
+Tambem e possivel usar os atalhos da raiz:
 
 ```bash
 npm run dev:server
 npm run dev:client
-npm run build
-npm run test
 ```
 
-## Testes
+### Observacao para Windows PowerShell
 
-Os testes automatizados cobrem os principais fluxos da API:
+Se a politica de execucao bloquear `npm`, use `npm.cmd`:
 
-- criacao e listagem de tarefas
-- atualizacao de status
-- validacao de transicao invalida no fluxo
-- validacao de campos obrigatorios
+```powershell
+npm.cmd run dev:server
+npm.cmd run dev:client
+```
 
-Para executar:
+## Build e testes
+
+### Build completo
+
+```bash
+npm run build
+```
+
+### Testes automatizados
 
 ```bash
 npm run test
 ```
 
+Os testes atualmente cobrem:
+
+- criacao e listagem de tarefas
+- atualizacao de status
+- bloqueio de transicao invalida
+- validacao de campos obrigatorios
+
 ## Docker
 
-Para subir a aplicacao com Docker Compose:
+Para executar toda a aplicacao com Docker Compose:
 
 ```bash
 docker compose up --build
 ```
 
-Isso inicia:
+Servicos expostos:
 
-- frontend em [http://localhost:5173](http://localhost:5173)
-- backend em [http://localhost:3001](http://localhost:3001)
+- frontend em `http://localhost:5173`
+- backend em `http://localhost:3001`
 
-## API
+## Decisoes tecnicas relevantes
 
-### `GET /tasks`
+- SQLite foi escolhido no lugar de PostgreSQL para reduzir atrito de avaliacao e setup, sem comprometer o requisito de persistencia.
+- A validacao com Zod evita que regras de formato fiquem dispersas entre frontend e backend.
+- A regra de transicao de status foi mantida no servidor, nao apenas na interface, para proteger a consistencia dos dados.
+- O frontend usa uma abordagem simples de estado local, adequada ao escopo do desafio e com baixo custo de manutencao.
+- Recursos de UX como busca, resumo de progresso, tema persistido e modal de edicao foram adicionados para elevar a experiencia sem inflar a complexidade da arquitetura.
 
-Lista todas as tarefas.
+## Possiveis evolucoes
 
-### `POST /tasks`
+- drag and drop entre colunas
+- filtros mais avancados por data e status
+- autenticacao de usuarios
+- paginacao ou cache para cargas maiores
+- deploy automatizado em plataforma como Vercel + Render/Railway
+- cobertura adicional de testes no frontend
 
-Cria uma tarefa.
+## Repositorio
 
-```json
-{
-  "title": "Preparar demo",
-  "description": "Montar o fluxo principal",
-  "status": "todo"
-}
-```
+Repositorio publico para avaliacao:
 
-Observacao: a API sempre cria novas tarefas em `todo`, mesmo que outro status seja enviado no payload.
-
-### `PUT /tasks/:id`
-
-Atualiza titulo, descricao e status.
-
-### `DELETE /tasks/:id`
-
-Remove uma tarefa.
-
-## Publicacao no GitHub
-
-Para publicar o projeto em um repositorio:
-
-1. Crie um repositorio vazio no GitHub
-2. Adicione o remoto com `git remote add origin <url>`
-3. Faca o commit inicial
-4. Envie com `git push -u origin main`
-
-Se voce quiser, eu posso fazer a parte local tambem: ajustar o Git neste workspace, preparar o commit e te deixar com o repositorio pronto para push.
+[https://github.com/sasaki171/mini-kanban](https://github.com/sasaki171/mini-kanban)
